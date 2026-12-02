@@ -1,0 +1,8 @@
+# compiled binary
+/ODNSTunnel
+
+# build output
+dist/
+build/
+*.test
+*.out
