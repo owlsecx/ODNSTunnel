@@ -4,16 +4,16 @@
 Logs · PCAP · Entropy · Encoded Labels · Exfil Volume · Beacons · Grade</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000" alt="Category ONet"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/ODNSTunnel/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/ODNSTunnel/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -69,9 +69,11 @@ connection. That is ODNSTunnel.
 - **Benign-encoding awareness** — CDN and DNSBL lookups that look encoded but are
   legitimate are recognised and down-weighted
 - **Traffic profiles** — volume histograms and per-domain breakdowns
-- **Reports** as `txt`, `md`, `json`, `csv` or `sarif`
+- **Reports** as `txt`, `md`, `json`, `csv`, `sarif` or `html`
 - **Interactive menu** with an in-app help page, plus a built-in demo and self-test
 - Standard library only — no third-party modules, a single static binary
+- **HTML report** with the client and domain table
+- **Comparison** of two reports: new and resolved findings
 
 ---
 
@@ -85,7 +87,7 @@ connection. That is ODNSTunnel.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `ODNSTunnel` from the
-[v1.0 release](https://github.com/owlsecx/ODNSTunnel/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/ODNSTunnel/releases/tag/v2.0.0):
 
 ```bash
 chmod +x ODNSTunnel
@@ -129,9 +131,16 @@ ODNSTunnel --input dns.pcap
 
 # see it work on synthetic data
 ODNSTunnel --demo
+
+# what is new since yesterday
+ODNSTunnel --input today.pcapng --baseline yesterday.json --output today.html
 ```
 
 Run `ODNSTunnel --help` for every flag.
+
+Exit codes: `0` done, `1` unreadable input, `2` wrong usage, `3` critical or high finding.
+
+---
 
 ---
 
@@ -150,6 +159,8 @@ analyze.go     analysis pipeline, input loading and demo data
 tui.go         interactive menu and histograms
 help.go        in-app help pages
 selftest.go    built-in self-tests
+compare.go     HTML report and the comparison of two reports
+html.go        the page frame of the HTML report
 ```
 
 ---

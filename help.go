@@ -113,7 +113,8 @@ var owlHelpMenu = []owlHelpItem{
 	{"04", "Query volume timeline: queries per minute. Tunnels show steady high volume, beacons show regular spikes."},
 	{"05", "Top domains & query types: which registered domains and record types (A, AAAA, TXT, NULL ...) had the most queries."},
 	{"06", "Explain the scoring: what each feature measures and why it points to tunnelling."},
-	{"07", "Export last report: choose txt, md, json, csv or sarif and an output file (blank = print to screen)."},
+	{"07", "Compare two reports: what is new and what was resolved between two JSON reports."},
+	{"09", "Export last report: choose txt, md, json, csv, sarif or html and an output file (blank = print to screen)."},
 	{"08", "Self-test: parser, capture and detector checks."},
 }
 

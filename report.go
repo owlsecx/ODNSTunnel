@@ -415,6 +415,8 @@ func renderReport(format string, r Report) string {
 		return exportCSV(r)
 	case "sarif":
 		return exportSARIF(r)
+	case "html":
+		return exportHTML(r)
 	default:
 		return exportTXT(r)
 	}

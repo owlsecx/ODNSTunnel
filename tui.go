@@ -123,15 +123,19 @@ var tuiActions = []struct {
 		}
 		pause()
 	}},
-	{"Export last report", "txt / md / json / csv / sarif", func() {
+	{"Compare two reports", "New and resolved findings of two JSON reports", uiCompare},
+	{"Export last report", "txt / md / json / csv / sarif / html", func() {
 		if !needLast() {
 			return
 		}
-		f := prompt("format txt/md/json/csv/sarif")
-		if f == "" {
-			f = "txt"
+		f, err := chooseFormat(prompt("format txt/md/json/csv/sarif/html"), "")
+		if err == nil {
+			out := prompt("output file (blank = screen)")
+			if err = writeOutput(out, renderReport(f, lastAnalysis.report())); err == nil && out != "" {
+				okMsg("wrote " + out)
+			}
 		}
-		if err := writeOutput(prompt("output file (blank = screen)"), renderReport(f, lastAnalysis.report())); err != nil {
+		if err != nil {
 			errMsg(err.Error())
 		}
 		pause()

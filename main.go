@@ -23,7 +23,7 @@ const TAGLINE = "DNS Tunnel Detector"
 
 const SUBLINE = "Logs · PCAP · Entropy · Encoded Labels · Exfil Volume · Beacons · Grade"
 
-const VERSION = "1.0"
+const VERSION = "2.0.0"
 
 const AUTHOR = "khaled.s.haddad"
 
@@ -34,8 +34,10 @@ var (
 	fInput    = flag.String("input", "", "DNS log or pcap/pcapng file (auto-detected)")
 	fPcap     = flag.String("pcap", "", "pcap/pcapng file")
 	fThresh   = flag.Float64("threshold", 25, "minimum tunnel score to report")
-	fFormat   = flag.String("format", "txt", "report format: txt|md|json|csv|sarif")
+	fFormat   = flag.String("format", "", "report format: txt|md|json|csv|sarif")
 	fOutput   = flag.String("output", "", "write to FILE")
+	fBaseline = flag.String("baseline", "", "compare with an earlier JSON report")
+	fCompare  = flag.String("compare", "", "OLD.json,NEW.json: compare two reports")
 	fNoColor  = flag.Bool("no-color", false, "disable ANSI colour")
 	fDemo     = flag.Bool("demo", false, "run demonstration")
 	fSelfTest = flag.Bool("selftest", false, "run self-tests")
@@ -61,7 +63,9 @@ func usage() {
 	fmt.Println()
 	sec("OPTIONS")
 	fmt.Println("    --threshold N     minimum score (0-100) to report (default 25)")
-	fmt.Println("    --format FMT      txt|md|json|csv|sarif     --output FILE    --no-color")
+	fmt.Println("    --format FMT      txt|md|json|csv|sarif|html     --output FILE    --no-color")
+	fmt.Println("    --baseline FILE   what changed since an earlier JSON report")
+	fmt.Println("    --compare A,B     compare two JSON reports")
 	fmt.Println("    --demo  --selftest  --version  -h")
 	fmt.Println()
 	sec("EXAMPLES")
@@ -72,6 +76,7 @@ func usage() {
 	fmt.Println("    sudo tcpdump -i eth0 -w dns.pcap port 53   # capture, then: --input dns.pcap")
 	fmt.Println("    ODNSTunnel --demo")
 	fmt.Println()
+	fmt.Println("  " + col("EXIT CODES", CY+B) + "  0 done · 1 unreadable input · 2 wrong usage · 3 critical or high finding")
 	fmt.Println("  " + col("ATT&CK", CY+B) + "  T1071.004 DNS · T1572 Protocol Tunneling · T1048.003 Exfiltration · T1029")
 	line(66)
 }
@@ -87,6 +92,15 @@ func main() {
 	flag.Parse()
 	if *fNoColor {
 		noColor = true
+	}
+	if f, err := chooseFormat(*fFormat, *fOutput); err != nil {
+		errMsg(err.Error())
+		os.Exit(2)
+	} else {
+		*fFormat = f
+	}
+	if *fCompare != "" {
+		os.Exit(compareFiles(*fCompare, *fFormat, *fOutput))
 	}
 	in := *fInput
 	if in == "" {
@@ -120,6 +134,9 @@ func main() {
 			os.Exit(1)
 		}
 		a := analyzeQueries(in, f, qs, *fThresh, w)
+		if *fBaseline != "" {
+			os.Exit(compareWith(*fBaseline, a.report(), *fFormat, *fOutput))
+		}
 		if err := writeOutput(*fOutput, renderReport(*fFormat, a.report())); err != nil {
 			errMsg(err.Error())
 			os.Exit(1)
@@ -167,7 +184,10 @@ func showAnalysis(a *analysis) {
 func runDemo() {
 	a := analyzeQueries("synthetic-demo", "synthetic", demoDNSQueries(), *fThresh, nil)
 	if *fOutput == "" && strings.ToLower(*fFormat) != "txt" {
-		writeOutput("", renderReport(*fFormat, a.report()))
+		if err := writeOutput("", renderReport(*fFormat, a.report())); err != nil {
+			errMsg(err.Error())
+			os.Exit(1)
+		}
 		return
 	}
 	banner()
@@ -180,6 +200,9 @@ func runDemo() {
 		fmt.Print(scoreBreakdown(a.profiles[0]))
 	}
 	if *fOutput != "" {
-		writeOutput(*fOutput, renderReport(*fFormat, a.report()))
+		if err := writeOutput(*fOutput, renderReport(*fFormat, a.report())); err != nil {
+			errMsg(err.Error())
+			os.Exit(1)
+		}
 	}
 }
